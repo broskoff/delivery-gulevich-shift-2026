@@ -104,7 +104,7 @@ final class KeyboardManager: NSObject {
 	}
 	
 	@objc
-	private func dismissKeyboard() {
+	func dismissKeyboard() {
 		let activeTextField = textFields.first { textField in
 			textField.isFirstResponder
 		}
