@@ -6,11 +6,12 @@ protocol SenderViewControllerProtocol: AnyObject  {
 
 final class SenderViewController: UIViewController {
 	
-	let senderContentView: UIView & SenderContentViewProtocol
-	let presenter: SenderPresenterProtocol
+	private let senderContentView: UIView & SenderContentViewProtocol & KeyboardManagerDependencies
+	private let presenter: SenderPresenterProtocol
+	private var keyboardManager: KeyboardManager?
 	
 	init(
-		senderContentView: UIView & SenderContentViewProtocol,
+		senderContentView: UIView & SenderContentViewProtocol & KeyboardManagerDependencies,
 		presenter: SenderPresenterProtocol
 	) {
 		self.senderContentView = senderContentView
@@ -31,6 +32,18 @@ final class SenderViewController: UIViewController {
 		super.viewDidLoad()
 		
 		userEnteredSenderData()
+		keyboardManager = KeyboardManager(dependencies: senderContentView)
+	}
+	
+	override func viewWillAppear(_ animated: Bool) {
+		super.viewWillAppear(animated)
+		keyboardManager?.startObservingKeyboard()
+	}
+	
+	override func viewWillDisappear(_ animated: Bool) {
+		super.viewWillDisappear(animated)
+		keyboardManager?.dismissKeyboard()
+		keyboardManager?.stopObservingKeyboard()
 	}
 	
 	func userEnteredSenderData() {

@@ -8,6 +8,14 @@ protocol SenderContentViewProtocol: AnyObject  {
 final class SenderContentView: UIView, SenderContentViewProtocol {
 	var completionHandler: ((String, String, String, String) -> Void)?
 	var textFields: [UITextField] = []
+final class SenderContentView: UIView, SenderContentViewProtocol, KeyboardManagerDependencies {
+	var keyboardScrollView: UIScrollView {
+		scrollView
+	}
+	
+	var keyboardTextFields: [UITextField] {
+		textFields
+	}
 	
 	private let shipmentTopView = ShipmentTopView(title: UIConstants.Shipment.HeaderNames.senderTitle)
 	private let scrollView = UIScrollView()
