@@ -1,6 +1,6 @@
 import UIKit
 
-protocol KeyboardManagerDependenciesProtocol: AnyObject {
+protocol KeyboardManagerDependencies: AnyObject {
 	var keyboardScrollView: UIScrollView { get }
 	var keyboardTextFields: [UITextField] { get }
 }
@@ -13,12 +13,21 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 	private let tapGesture = UITapGestureRecognizer()
 	private var keyboardFrameInScrollView: CGRect?
 	
-	init(dependencies: KeyboardManagerDependenciesProtocol) {
+	init(dependencies: KeyboardManagerDependencies) {
 		self.scrollView = dependencies.keyboardScrollView
 		self.textFields = dependencies.keyboardTextFields
 		self.originalContentInset = dependencies.keyboardScrollView.contentInset
 		super.init()
 		
+		tapGesture.delegate = self
+		tapGesture.cancelsTouchesInView = false
+		tapGesture.addTarget(self, action: #selector(dismissKeyboard))
+		scrollView.addGestureRecognizer(tapGesture)
+		
+		for textField in textFields {
+			textField.delegate = self
+		}
+	}
 		NotificationCenter.default.addObserver(self,
 											   selector: #selector(keyboardWillShow),
 											   name: UIResponder.keyboardWillShowNotification,
@@ -104,13 +113,14 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 		
 		guard let keyboard = keyboardFrameInScrollView else { return }
 		let keyboardActiveTextFieldIntersection = keyboard.intersection(activeTextFieldFrameInScrollView)
+extension KeyboardManager: UIGestureRecognizerDelegate {
+	func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+		guard let currentView = touch.view else { return true }
 		
-		if !keyboardActiveTextFieldIntersection.isNull {
-			scrollView.scrollRectToVisible(activeTextFieldFrameInScrollView, animated: true)
+		let touchIsInsideTextField = textFields.contains { textField in
+			currentView.isDescendant(of: textField)
 		}
-	}
-
-	deinit {
-		NotificationCenter.default.removeObserver(self)
+		
+		return !touchIsInsideTextField
 	}
 }
