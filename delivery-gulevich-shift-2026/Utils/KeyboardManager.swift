@@ -29,6 +29,7 @@ final class KeyboardManager: NSObject {
 			textField.delegate = self
 		}
 	}
+	
 	func startObservingKeyboard() {
 		guard isObservingKeyboard == false else { return }
 			
@@ -82,22 +83,17 @@ final class KeyboardManager: NSObject {
 		guard let userInfo = notification.userInfo else { return }
 		
 		let keyboardFrameValue = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue
-		
-		guard
-			let keyboardFrame = keyboardFrameValue?.cgRectValue else { return }
-		
+		guard let keyboardFrame = keyboardFrameValue?.cgRectValue else { return }
 		let keyboardInScrollView = scrollView.convert(keyboardFrame, from: nil)
-		
 		let keyboardScrollViewIntersection = scrollView.bounds.intersection(keyboardInScrollView)
 		
-		if !keyboardScrollViewIntersection.isNull {
-			let newBottomInset = originalContentInset.bottom + keyboardScrollViewIntersection.height
-			var updatedContentInset = originalContentInset
-			updatedContentInset.bottom = newBottomInset
-			scrollView.contentInset = updatedContentInset
-		}
+		let newBottomInset = originalContentInset.bottom + keyboardScrollViewIntersection.height
+		var updatedContentInset = originalContentInset
+		updatedContentInset.bottom = newBottomInset
+		scrollView.contentInset = updatedContentInset
 		
 		keyboardFrameInScrollView = keyboardInScrollView
+		
 		scrollToActiveTextField()
 	}
 	
