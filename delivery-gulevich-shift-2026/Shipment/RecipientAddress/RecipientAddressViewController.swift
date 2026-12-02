@@ -6,10 +6,11 @@ protocol RecipientAddressViewControllerProtocol: AnyObject {
 
 final class RecipientAddressViewController: UIViewController {
 	
-	var recipientAddressContentView: UIView & RecipientAddressContentViewProtocol
-	var presenter: RecipientAddressPresenterProtocol
+	private var recipientAddressContentView: UIView & RecipientAddressContentViewProtocol & KeyboardManagerDependencies
+	private var presenter: RecipientAddressPresenterProtocol
+	private var keyboardManager: KeyboardManager?
 	
-	init(recipientAddressContentView: UIView & RecipientAddressContentViewProtocol,
+	init(recipientAddressContentView: UIView & RecipientAddressContentViewProtocol & KeyboardManagerDependencies,
 		 presenter: RecipientAddressPresenterProtocol) {
 		self.recipientAddressContentView = recipientAddressContentView
 		self.presenter = presenter
@@ -28,8 +29,21 @@ final class RecipientAddressViewController: UIViewController {
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		
+		keyboardManager = KeyboardManager(dependencies: recipientAddressContentView)
+		
 		userEnteredRecipientAddress()
 		configureInfoTap()
+	}
+	
+	override func viewWillAppear(_ animated: Bool) {
+		super.viewWillAppear(animated)
+		keyboardManager?.startObservingKeyboard()
+	}
+	
+	override func viewWillDisappear(_ animated: Bool) {
+		super.viewWillDisappear(animated)
+		keyboardManager?.dismissKeyboard()
+		keyboardManager?.stopObservingKeyboard()
 	}
 	
 	private func userEnteredRecipientAddress() {

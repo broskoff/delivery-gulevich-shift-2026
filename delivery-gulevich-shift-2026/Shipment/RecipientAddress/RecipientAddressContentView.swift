@@ -6,7 +6,13 @@ protocol RecipientAddressContentViewProtocol: AnyObject {
 	var completionHandler: ((String, String, String, String, Bool) -> Void)? { get set }
 }
 
-final class RecipientAddressContentView: UIView, RecipientAddressContentViewProtocol {
+final class RecipientAddressContentView: UIView, RecipientAddressContentViewProtocol, KeyboardManagerDependencies {
+	var keyboardTextFields: [UITextField] {
+		textFields
+	}
+	var keyboardScrollView: UIScrollView {
+		scrollView
+	}
 	var onInfoTap: (() -> Void)?
 	var completionHandler: ((String, String, String, String, Bool) -> Void)?
 	var textFields: [UITextField] = []
