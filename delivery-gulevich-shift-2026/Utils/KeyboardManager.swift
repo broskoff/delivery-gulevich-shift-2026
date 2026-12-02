@@ -60,6 +60,20 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 		scrollView.contentInset = originalContentInset
 		keyboardFrameInScrollView = nil
 	}
+	
+	private func scrollToActiveTextField() {
+		let activeTextField = textFields.first { textField in
+			textField.isFirstResponder
+		}
+		
+		guard let activeTextField = activeTextField else { return }
+		let activeTextFieldFrameInScrollView = scrollView.convert(activeTextField.bounds, from: activeTextField)
+		
+		guard let keyboard = keyboardFrameInScrollView else { return }
+		let keyboardActiveTextFieldIntersection = keyboard.intersection(activeTextFieldFrameInScrollView)
+		
+		if !keyboardActiveTextFieldIntersection.isEmpty {
+			scrollView.scrollRectToVisible(activeTextFieldFrameInScrollView, animated: true)
 		}
 	}
 	
@@ -119,17 +133,8 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 		
 		return true
 	}
-	
-	private func scrollToActiveTextField() {
-		let activeTextField = textFields.first { textField in
-			textField.isFirstResponder
-		}
-		
-		guard let activeTextField = activeTextField else { return }
-		let activeTextFieldFrameInScrollView = scrollView.convert(activeTextField.bounds, from: activeTextField)
-		
-		guard let keyboard = keyboardFrameInScrollView else { return }
-		let keyboardActiveTextFieldIntersection = keyboard.intersection(activeTextFieldFrameInScrollView)
+}
+
 extension KeyboardManager: UIGestureRecognizerDelegate {
 	func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
 		guard let currentView = touch.view else { return true }
