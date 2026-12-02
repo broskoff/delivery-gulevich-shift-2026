@@ -18,7 +18,6 @@ final class PayerSelectionView: UIView {
 		button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .selected)
 		button.setImage(UIImage(systemName: "circle"), for: .normal)
 		
-		button.addTarget(self, action: #selector(didTap), for: .touchUpInside)
 		return button
 	}()
 	
@@ -27,7 +26,6 @@ final class PayerSelectionView: UIView {
 		button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .selected)
 		button.setImage(UIImage(systemName: "circle"), for: .normal)
 		
-		button.addTarget(self, action: #selector(didTap), for: .touchUpInside)
 		return button
 	}()
 	
@@ -66,6 +64,9 @@ final class PayerSelectionView: UIView {
 	
 	init() {
 		super.init(frame: .zero)
+		
+		recipientButton.addTarget(self, action: #selector(didTap), for: .touchUpInside)
+		senderButton.addTarget(self, action: #selector(didTap), for: .touchUpInside)
 		
 		setHierarchy()
 		setConstraints()
