@@ -5,7 +5,7 @@ protocol RecipientContentViewProtocol {
 	var completionHandler: ((String, String, String, String) -> Void)? { get set }
 }
 
-final class RecipientContentView: UIView, RecipientContentViewProtocol, KeyboardManagerDependenciesProtocol {
+final class RecipientContentView: UIView, RecipientContentViewProtocol, KeyboardManagerDependencies {
 	
 	var keyboardTextFields: [UITextField] {
 		textFields
