@@ -6,11 +6,12 @@ protocol SenderAddressViewProtocol: AnyObject {
 
 final class SenderAddressViewController: UIViewController {
 	
-	let senderAddressContentView: UIView & SenderAddressContentViewProtocol
-	let presenter: SenderAddressPresenterProtocol
+	private let senderAddressContentView: UIView & SenderAddressContentViewProtocol & KeyboardManagerDependencies
+	private let presenter: SenderAddressPresenterProtocol
+	private var keyboardManager: KeyboardManager?
 	
 	init(
-		senderAddressContentView: UIView & SenderAddressContentViewProtocol,
+		senderAddressContentView: UIView & SenderAddressContentViewProtocol & KeyboardManagerDependencies,
 		presenter: SenderAddressPresenterProtocol
 	) {
 		self.senderAddressContentView = senderAddressContentView
@@ -30,7 +31,20 @@ final class SenderAddressViewController: UIViewController {
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		
+		keyboardManager = KeyboardManager(dependencies: senderAddressContentView)
+		
 		userEnteredAddress()
+	}
+	
+	override func viewWillAppear(_ animated: Bool) {
+		super.viewWillAppear(animated)
+		keyboardManager?.startObservingKeyboard()
+	}
+	
+	override func viewWillDisappear(_ animated: Bool) {
+		super.viewWillDisappear(animated)
+		keyboardManager?.dismissKeyboard()
+		keyboardManager?.stopObservingKeyboard()
 	}
 	
 	func userEnteredAddress() {

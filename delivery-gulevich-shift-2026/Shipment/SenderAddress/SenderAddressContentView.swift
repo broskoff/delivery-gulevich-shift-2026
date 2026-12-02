@@ -4,7 +4,15 @@ protocol SenderAddressContentViewProtocol: AnyObject  {
 	var completionHandler: ((String, String, String, String) -> Void)? { get set }
 }
 
-final class SenderAddressContentView: UIView, SenderAddressContentViewProtocol {
+final class SenderAddressContentView: UIView, SenderAddressContentViewProtocol, KeyboardManagerDependencies {
+	var keyboardScrollView: UIScrollView {
+		scrollView
+	}
+	
+	var keyboardTextFields: [UITextField] {
+		textFields
+	}
+	
 	var completionHandler: ((String, String, String, String) -> Void)?
 	var textFields: [UITextField] = []
 	
