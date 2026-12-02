@@ -5,7 +5,7 @@ protocol KeyboardManagerDependencies: AnyObject {
 	var keyboardTextFields: [UITextField] { get }
 }
 
-final class KeyboardManager: NSObject, UITextFieldDelegate {
+final class KeyboardManager: NSObject {
 	
 	private let scrollView: UIScrollView
 	private let textFields: [UITextField]
@@ -117,19 +117,19 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 		activeTextField.resignFirstResponder()
 	}
 	
+extension KeyboardManager: UITextFieldDelegate {
 	func textFieldShouldReturn(_ textField: UITextField) -> Bool {
 		guard
-			let index = textFields.firstIndex(of: textField) else { return false }
-		
-		let nextIndex = index + 1
-		
-		if nextIndex < textFields.count {
-			let nextField = textFields[nextIndex]
-			nextField.becomeFirstResponder()
-			scrollToActiveTextField()
-		} else {
+			let currentIndex = textFields.firstIndex(of: textField),
+			currentIndex + 1 < textFields.count
+				else {
 			textField.resignFirstResponder()
+			return false
 		}
+		
+		let nextField = textFields[currentIndex + 1]
+		nextField.becomeFirstResponder()
+		scrollToActiveTextField()
 		
 		return true
 	}
