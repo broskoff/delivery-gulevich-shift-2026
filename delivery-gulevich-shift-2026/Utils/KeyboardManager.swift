@@ -113,6 +113,12 @@ final class KeyboardManager: NSObject {
 		activeTextField.resignFirstResponder()
 	}
 	
+	deinit {
+		scrollView.removeGestureRecognizer(tapGesture)
+		scrollView.contentInset = originalContentInset
+	}
+}
+
 extension KeyboardManager: UITextFieldDelegate {
 	func textFieldShouldReturn(_ textField: UITextField) -> Bool {
 		guard
