@@ -5,9 +5,6 @@ protocol SenderContentViewProtocol: AnyObject  {
 	var completionHandler: ((String, String, String, String) -> Void)? { get set }
 }
 
-final class SenderContentView: UIView, SenderContentViewProtocol {
-	var completionHandler: ((String, String, String, String) -> Void)?
-	var textFields: [UITextField] = []
 final class SenderContentView: UIView, SenderContentViewProtocol, KeyboardManagerDependencies {
 	var keyboardScrollView: UIScrollView {
 		scrollView
@@ -17,6 +14,8 @@ final class SenderContentView: UIView, SenderContentViewProtocol, KeyboardManage
 		textFields
 	}
 	
+	var completionHandler: ((String, String, String, String) -> Void)?
+	private var textFields: [UITextField] = []
 	private let shipmentTopView = ShipmentTopView(title: UIConstants.Shipment.HeaderNames.senderTitle)
 	private let scrollView = UIScrollView()
 	private let contentView = UIView()
@@ -136,13 +135,14 @@ private extension SenderContentView {
 		mainStackView.addArrangedSubview(continueButton)
 		
 		continueButton.addAction(UIAction { [weak self] _ in
-			guard
-				let surname = self?.textFields[0].text,
-				let name = self?.textFields[1].text,
-				let patronymic = self?.textFields[2].text,
-				let phone = self?.textFields[3].text else { fatalError() }
+			guard let self = self else { return }
 			
-			self?.completionHandler?(surname, name, patronymic, phone)
+			let surname = self.textFields[0].text ?? ""
+			let name = self.textFields[1].text ?? ""
+			let patronymic = self.textFields[2].text ?? ""
+			let phone = self.textFields[3].text ?? ""
+			
+			self.completionHandler?(surname, name, patronymic, phone)
 		}, for: .touchUpInside)
 	}
 }

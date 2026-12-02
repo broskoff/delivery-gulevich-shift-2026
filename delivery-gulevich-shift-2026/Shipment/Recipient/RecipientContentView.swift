@@ -13,7 +13,9 @@ final class RecipientContentView: UIView, RecipientContentViewProtocol, Keyboard
 	var keyboardScrollView: UIScrollView {
 		scrollView
 	}
+	
 	var completionHandler: ((String, String, String, String) -> Void)?
+	
 	private var textFields: [UITextField] = []
 	private let shipmentTopView = ShipmentTopView(title: UIConstants.Shipment.HeaderNames.recepientTitle)
 	private let scrollView = UIScrollView()
@@ -135,13 +137,14 @@ private extension RecipientContentView {
 		mainStackView.addArrangedSubview(continueButton)
 		
 		continueButton.addAction(UIAction { [weak self] _ in
-			guard
-				let surname = self?.textFields[0].text,
-				let name = self?.textFields[1].text,
-				let patronymic = self?.textFields[2].text,
-				let phone = self?.textFields[3].text else { fatalError() }
+			guard let self = self else { return }
 			
-			self?.completionHandler?(surname, name, patronymic, phone)
+			let surname = self.textFields[0].text ?? ""
+			let name = self.textFields[1].text ?? ""
+			let patronymic = self.textFields[2].text ?? ""
+			let phone = self.textFields[3].text ?? ""
+			
+			self.completionHandler?(surname, name, patronymic, phone)
 		}, for: .touchUpInside)
 	}
 }

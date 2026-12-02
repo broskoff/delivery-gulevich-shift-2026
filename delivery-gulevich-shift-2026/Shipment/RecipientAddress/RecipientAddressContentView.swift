@@ -13,10 +13,11 @@ final class RecipientAddressContentView: UIView, RecipientAddressContentViewProt
 	var keyboardScrollView: UIScrollView {
 		scrollView
 	}
+	
 	var onInfoTap: (() -> Void)?
 	var completionHandler: ((String, String, String, String, Bool) -> Void)?
-	var textFields: [UITextField] = []
 	
+	private var textFields: [UITextField] = []
 	private let shipmentTopView = ShipmentTopView(title: UIConstants.Shipment.HeaderNames.recipientAddressTitle)
 	private let scrollView = UIScrollView()
 	private let contentView = UIView()
@@ -146,14 +147,12 @@ private extension RecipientAddressContentView {
 		mainStackView.addArrangedSubview(continueButton)
 		
 		continueButton.addAction(UIAction { [weak self] _ in
-			guard let self else { return }
+			guard let self = self else { return }
 			
-			guard
-				let street = self.textFields[0].text,
-				let house = self.textFields[1].text,
-				let apartment = self.textFields[2].text,
-				let note = self.textFields[3].text else { fatalError() }
-			
+			let street = self.textFields[0].text ?? ""
+			let house = self.textFields[1].text ?? ""
+			let apartment = self.textFields[2].text ?? ""
+			let note = self.textFields[3].text ?? ""
 			let leaveAtTheDoor = self.checkBox.leaveAtTheDoor
 			
 			self.completionHandler?(street, house, apartment, note, leaveAtTheDoor)
