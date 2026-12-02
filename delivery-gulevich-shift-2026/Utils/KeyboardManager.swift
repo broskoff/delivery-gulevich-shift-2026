@@ -11,6 +11,7 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 	private let textFields: [UITextField]
 	private let originalContentInset: UIEdgeInsets
 	private let tapGesture = UITapGestureRecognizer()
+	private var isObservingKeyboard = false
 	private var keyboardFrameInScrollView: CGRect?
 	
 	init(dependencies: KeyboardManagerDependencies) {
@@ -28,6 +29,9 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 			textField.delegate = self
 		}
 	}
+	func startObservingKeyboard() {
+		guard isObservingKeyboard == false else { return }
+			
 		NotificationCenter.default.addObserver(self,
 											   selector: #selector(keyboardWillShow),
 											   name: UIResponder.keyboardWillShowNotification,
@@ -38,11 +42,24 @@ final class KeyboardManager: NSObject, UITextFieldDelegate {
 											   name: UIResponder.keyboardWillHideNotification,
 											   object: nil)
 		
-		scrollView.addGestureRecognizer(tapGesture)
-		tapGesture.addTarget(self, action: #selector(dismissKeyboard))
+		isObservingKeyboard = true
+	}
+	
+	func stopObservingKeyboard() {
+		guard isObservingKeyboard else { return }
 		
-		for textField in textFields {
-			textField.delegate = self
+		NotificationCenter.default.removeObserver(self,
+												  name: UIResponder.keyboardWillShowNotification,
+												  object: nil)
+		
+		NotificationCenter.default.removeObserver(self,
+												  name: UIResponder.keyboardWillHideNotification,
+												  object: nil)
+		
+		isObservingKeyboard = false
+		scrollView.contentInset = originalContentInset
+		keyboardFrameInScrollView = nil
+	}
 		}
 	}
 	
